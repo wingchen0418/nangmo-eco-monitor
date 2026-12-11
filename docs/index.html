@@ -104,7 +104,27 @@ section{padding:34px 0 10px}
 .science-data span{font-size:11px;color:var(--ink-soft)}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;color:var(--ink-soft);font-size:12.5px}
 footer b{color:var(--ink)}
-@media(max-width:900px){.dev-cards{grid-template-columns:repeat(2,1fr)}.chart-grid{grid-template-columns:1fr}header.hero h1{font-size:23px}}
+/* 自动加氧与补水 */
+.control-mode{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--brand-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.control-mode a{color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+.control-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.control-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.control-card h3{font-size:15px;margin-bottom:8px}.control-card p{font-size:12.5px;color:var(--ink-soft)}
+.control-state{font-size:18px;font-weight:700;color:var(--brand)}
+.control-log{margin-top:14px;font-size:12.5px;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.control-log div+div{margin-top:5px}
+.control-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.control-btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:10px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.control-btn.secondary{background:var(--panel);color:var(--brand)}
+.control-btn:disabled{background:#e8ede9;color:#8b9991;border-color:var(--line);cursor:not-allowed}
+.control-select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:inherit;background:var(--panel);color:var(--ink)}
+.control-hint{font-size:12px;color:var(--ink-soft)}
+.sim-chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-top:16px}
+.sim-chart-card h3{font-size:15px;margin-bottom:4px}
+.sim-chart-card .sim-tag{display:inline-block;font-size:11px;color:#8a4a10;background:#fff3d6;border:1px solid #efd7a2;border-radius:999px;padding:2px 9px;margin-left:8px;font-weight:600}
+.sim-chart-card .chart{width:100%;height:300px}
+.sim-chart-card .sim-note{font-size:12px;color:var(--ink-soft);margin-top:6px}
+@media(max-width:900px){.dev-cards{grid-template-columns:repeat(2,1fr)}.chart-grid,.control-grid{grid-template-columns:1fr}header.hero h1{font-size:23px}.control-mode{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -131,6 +151,25 @@ footer b{color:var(--ink)}
   <div class="wrap">
     <div class="sec-head"><h2>运维建议 · 当下该做什么</h2><p>由实时数据驱动的运维决策引擎：综合溶解氧、水位、电导率、水温、气象与设备状态，给出当下可执行的处置建议。规则阈值源自课题组 9 月数据回测标定与雨水花园对照实验结论。</p></div>
     <div class="alert-list" id="adviceList"><div class="empty">加载中…</div></div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>自动加氧与自动补水 · 安全控制</h2><p>由 GitHub 云端程序计算并执行；传感器离线、数据异常或达到时长上限时自动停止。当前默认模拟运行，不向设备发送指令。</p></div>
+    <div class="control-mode"><span id="controlMode">控制状态加载中…</span><a href="https://info.jutianran.cn/device/list" target="_blank" rel="noopener">前往聚天然平台手动确认 →</a></div>
+    <div class="control-actions">
+      <button class="control-btn" id="manualOxygenBtn" onclick="manualOxygen()">手动加氧</button>
+      <button class="control-btn secondary" id="manualWaterBtn" onclick="manualWater()">手动补水</button>
+      <select class="control-select" id="waterMinutes" aria-label="补水时长"><option value="1">补水 1 分钟</option><option value="2" selected>补水 2 分钟</option><option value="3">补水 3 分钟</option><option value="4">补水 4 分钟</option><option value="5">补水 5 分钟</option></select>
+      <span class="control-hint">按钮带二次确认；网页不保存平台令牌，实际开关在聚天然官方页面完成。</span>
+    </div>
+    <div class="control-grid" id="controlDevices"></div>
+    <div class="control-log" id="controlLog">等待云端控制模块返回状态。</div>
+    <div class="sim-chart-card">
+      <h3>溶解氧治理情景模拟<span class="sim-tag">模拟数据 · 非实测</span></h3>
+      <div class="chart" id="chartSimDO"></div>
+      <p class="sim-note">用于说明控制策略：增氧前溶解氧波动大，开启增氧后维持在较稳定的安全水平。图中数据为模拟情景，不代表现场实测效果；设备联调后将替换为真实运行曲线。</p>
+    </div>
   </div>
 </section>
 <section>
@@ -460,11 +499,86 @@ function chartRangeNote(history){
   return `（数据区间：${fmtT(tmin)} ~ ${fmtT(tmax)}` + (stale ? '，设备离线中，展示最后已知数据）' : '）');
 }
 
+let latestControl = null;
+
+function renderSimChart(){
+  const times=['0','20','40','60','80','100','120','140','160','180'];
+  const values=[2.3,3.7,1.8,3.9,2.1,2.8,5.9,6.2,5.8,6.1];
+  makeChart('chartSimDO',{
+    title:{text:'溶解氧变化（mg/L）',left:0,top:0,textStyle:{fontSize:12,color:'#4a5d55',fontWeight:'normal'}},
+    grid:{left:48,right:20,top:36,bottom:44},
+    tooltip:{trigger:'axis',formatter:p=>`${p[0].axisValue} 分钟<br/>溶解氧：${p[0].value} mg/L`},
+    xAxis:{type:'category',data:times,name:'分钟',nameLocation:'middle',nameGap:28,axisLabel:{color:'#4a5d55',fontSize:11}},
+    yAxis:{type:'value',min:0,max:8,name:'mg/L',axisLabel:{color:'#4a5d55',fontSize:11},splitLine:{lineStyle:{color:'#eef2ee'}}},
+    series:[{name:'模拟溶解氧',type:'line',data:values,smooth:true,showSymbol:true,symbolSize:5,
+      lineStyle:{color:'#3B8BD4',width:2.5},itemStyle:{color:'#3B8BD4'},
+      areaStyle:{color:'rgba(59,139,212,.10)'},
+      markLine:{symbol:'none',label:{fontSize:10},data:[
+        {yAxis:3,lineStyle:{color:'#d9930d'},label:{formatter:'低氧线 3.0'}},
+        {yAxis:2,lineStyle:{color:'#d44a3b'},label:{formatter:'严重缺氧 2.0'}},
+        {xAxis:'100',lineStyle:{color:'#1b6e54',type:'dashed'},label:{formatter:'开启增氧',color:'#1b6e54'}}
+      ]},
+      markArea:{silent:true,data:[
+        [{xAxis:'0',itemStyle:{color:'rgba(217,147,13,.08)'}},{xAxis:'100'}],
+        [{xAxis:'100',itemStyle:{color:'rgba(46,158,91,.10)'}},{xAxis:'180'}]
+      ]}
+    }]
+  });
+}
+
+function manualOxygen(){
+  const devices=(latestControl?.devices||[]).filter(d=>d.serialNo==='Wis00254'||d.serialNo==='Wis00255');
+  if(!devices.length||!devices.some(d=>d.online)){
+    alert('两台增氧插座当前均未返回在线状态，请先检查设备。');
+    return;
+  }
+  const ok=confirm('手动加氧确认\n\n请确认池塘当前确实需要加氧。点击“确定”后进入聚天然官方设备页，找到“生态鱼池增氧控制1/2”，点击“立即开启”。\n\n加氧结束后请及时关闭；当前网页处于模拟模式，不会直接改变设备状态。');
+  if(ok) window.open('https://info.jutianran.cn/device/list','_blank','noopener');
+}
+
+function manualWater(){
+  const valve=(latestControl?.devices||[]).find(d=>d.serialNo==='BC4A3E24004B1200');
+  if(!valve||!valve.online){
+    alert('补水水阀当前 Not connected，无法执行。请先检查 LinkTap 连接与电量。');
+    return;
+  }
+  const mins=$('waterMinutes').value;
+  const ok=confirm(`手动补水确认\n\n补水时长：${mins} 分钟\n请确认当前水位低于安全下限，且补水不会造成溢流。\n\n点击“确定”后进入聚天然官方设备页，在“生态鱼池补水控制”中选择相同时长并执行。当前网页处于模拟模式，不会直接打开水阀。`);
+  if(ok) window.open('https://info.jutianran.cn/device/list','_blank','noopener');
+}
+
+function renderControl(control){
+  latestControl=control;
+  if(!control){
+    latestControl=null;
+    $('controlMode').textContent='等待云端控制模块首次运行';
+    $('controlDevices').innerHTML='';
+    $('manualOxygenBtn').disabled=true;
+    $('manualWaterBtn').disabled=true;
+    $('waterMinutes').disabled=true;
+    return;
+  }
+  $('controlMode').textContent=`${control.mode_label||'模拟运行'} · 更新于 ${control.updated_at||'—'}`;
+  const oxygenReady=(control.devices||[]).some(d=>(d.serialNo==='Wis00254'||d.serialNo==='Wis00255')&&d.online);
+  const valve=(control.devices||[]).find(d=>d.serialNo==='BC4A3E24004B1200');
+  $('manualOxygenBtn').disabled=!oxygenReady;
+  $('manualWaterBtn').disabled=!valve||!valve.online;
+  $('waterMinutes').disabled=!valve||!valve.online;
+  $('controlDevices').innerHTML=(control.devices||[]).map(d=>
+    `<div class="control-card"><h3>${d.name}</h3><div class="control-state">${d.switch==='OPEN'?'运行中':d.switch==='WATERING'?'补水中':'已关闭'}</div><p>${d.online?'执行器在线':'执行器离线/未连接'} · ${d.serialNo}</p></div>`
+  ).join('');
+  const rows=[];
+  (control.actions||[]).forEach(a=>rows.push(`<div>【${a.kind}】${a.reason}｜${a.message}</div>`));
+  (control.notes||[]).forEach(n=>rows.push(`<div>${n}</div>`));
+  $('controlLog').innerHTML=rows.length?rows.join(''):'当前无待执行动作，系统持续值守。';
+}
+
 async function refresh(){
-  const [latest, history, alerts] = await Promise.all([
+  const [latest, history, alerts, control] = await Promise.all([
     fetchJSON('./data/latest.json'),
     loadHistory(),
     fetchJSON('./data/alerts.json'),
+    fetchJSON('./data/control.json'),
   ]);
   if(!latest){ $('updateTime').textContent='等待首次采集…（GitHub Actions 运行后数据将自动出现）'; return; }
   const collectAgeMin = Math.round((Date.now()/1000 - latest.updated_ts)/60);
@@ -473,6 +587,8 @@ async function refresh(){
   renderDevices(latest, history); renderSnap(latest); renderAlerts(alerts);
   renderCharts(history);
   renderAdvice(latest, history);
+  renderControl(control);
+  renderSimChart();
   const el = $('chartRangeNote');
   if (el) el.textContent = chartRangeNote(history);
 }
