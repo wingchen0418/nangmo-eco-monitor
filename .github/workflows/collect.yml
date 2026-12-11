@@ -24,6 +24,10 @@ jobs:
           JTR_TOKEN: ${{ secrets.JTR_TOKEN }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          # 默认空值 => dry_run，仅模拟；确认设备映射后才设置仓库变量 CONTROL_MODE=enabled
+          CONTROL_MODE: ${{ vars.CONTROL_MODE }}
+          WL_MIN_METERS: ${{ vars.WL_MIN_METERS }}
+          WL_MAX_METERS: ${{ vars.WL_MAX_METERS }}
         run: python collector/collect.py
 
       - name: 提交数据到仓库
