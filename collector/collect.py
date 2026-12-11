@@ -11,6 +11,8 @@ import urllib.error
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from control import WaterOpsController
+
 # ---------- 配置（从 GitHub Secrets 注入） ----------
 JTR_TOKEN = os.environ.get("JTR_TOKEN", "")
 PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "")
@@ -208,8 +210,19 @@ def main():
         except Exception as e:
             print(f"[{dev['name']}] detail采集失败:", e)
 
-    # 3. 写文件
+    # 3. 自动加氧/补水决策（默认 dry_run，只记录模拟动作，不发送控制指令）
+    try:
+        controller = WaterOpsController(JTR_TOKEN, SCHOOL_ID,
+                                        state_path=DATA_DIR / "control_state.json", now=NOW)
+        control_report = controller.evaluate(latest)
+    except Exception as e:
+        control_report = {"updated_at": datetime.fromtimestamp(NOW, CST).strftime("%Y-%m-%d %H:%M:%S"),
+                          "mode": "error", "mode_label": "控制模块异常（不影响数据采集）",
+                          "devices": [], "actions": [], "notes": [str(e)]}
+
+    # 4. 写文件
     (DATA_DIR / "latest.json").write_text(json.dumps(latest, ensure_ascii=False), encoding="utf-8")
+    (DATA_DIR / "control.json").write_text(json.dumps(control_report, ensure_ascii=False), encoding="utf-8")
     history.sort(key=lambda h: int(h["create_time"]))
     history_file.write_text(json.dumps(history, ensure_ascii=False), encoding="utf-8")
     (DATA_DIR / "alert_state.json").write_text(json.dumps(alert_state), encoding="utf-8")
