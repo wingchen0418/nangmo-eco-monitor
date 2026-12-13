@@ -174,10 +174,10 @@ footer b{color:var(--ink)}
 </section>
 <section>
   <div class="wrap">
-    <div class="sec-head"><h2>监测信号 → 运维动作</h2><p>方案核心：把传感数据直接翻译为当下可执行的运维指令，阈值经 9 月历史数据回测标定。</p></div>
+    <div class="sec-head"><h2>检测阈值 → 运维动作</h2><p>方案核心：把传感数据直接翻译为当下可执行的运维指令，阈值经 9 月历史数据回测标定。</p></div>
     <div class="panel" style="overflow-x:auto">
       <table class="snap-table">
-        <thead><tr><th>监测信号</th><th>触发条件</th><th>运维动作</th></tr></thead>
+        <thead><tr><th>检测阈值</th><th>可能情况</th><th>运维动作</th></tr></thead>
         <tbody>
           <tr><td>溶解氧 &lt; 3.0 mg/L</td><td>低于渔业水质安全线（GB 11607-89）</td><td>开启增氧泵</td></tr>
           <tr><td>溶解氧 &lt; 2.0 mg/L</td><td>严重缺氧</td><td>紧急增氧并排查耗氧负荷</td></tr>
@@ -222,54 +222,6 @@ footer b{color:var(--ink)}
   <div class="wrap">
     <div class="sec-head"><h2>校园验证场景 · 23 台监测设备 + 2 台网关</h2><p>覆盖水质、气象、空气与环境传感器，以及生态鱼池新增的两台数据网关。</p></div>
     <table class="snap-table"><thead><tr><th>设备</th><th>类型</th><th>位置/用途</th><th>状态</th></tr></thead><tbody id="snapBody"><tr><td colspan="4" style="text-align:center">加载中…</td></tr></tbody></table>
-  </div>
-</section>
-<section>
-  <div class="wrap">
-    <div class="sec-head"><h2>湿地净化功能评估 · 微生物证据</h2><p>对池塘边缘（X1）、池塘底泥（X2）、人工湿地（X3）各 3 份重复土壤样本的宏基因组测序结果。以微生物群落证据评估湿地净化功能，为运维策略提供生物学依据。</p></div>
-    <div class="meta-cards">
-      <div class="meta-card" style="--mc:#E8A33D">
-        <h3>X1 池塘边缘</h3><div class="zone">水陆交错带土壤</div>
-        <div class="meta-stats">
-          <div><b>739</b><span>抗性基因丰度</span></div>
-          <div><b>~7.5</b><span>Shannon 多样性</span></div>
-          <div><b>低</b><span>金属抗性负荷</span></div>
-          <div><b>均衡</b><span>群落结构</span></div>
-        </div>
-        <div class="meta-note">相对健康的参照点位，受人为扰动最小</div>
-      </div>
-      <div class="meta-card" style="--mc:#3B8BD4">
-        <h3>X2 池塘底泥</h3><div class="zone">池塘中心沉积物</div>
-        <div class="meta-stats">
-          <div><b>8031</b><span>抗性基因丰度（X1 的 11 倍）</span></div>
-          <div><b>7.28</b><span>Shannon 多样性（最低）</span></div>
-          <div><b>11×</b><span>金属抗性基因 vs X1</span></div>
-          <div><b>79%</b><span>假单胞菌门占比</span></div>
-        </div>
-        <div class="meta-note">🔬 核心发现：池塘底泥是抗性基因的"储藏库"，群落呈富营养化胁迫特征（蓝藻丰度为其他点位 4–6 倍）</div>
-      </div>
-      <div class="meta-card" style="--mc:#54A054">
-        <h3>X3 人工湿地</h3><div class="zone">湿地植物根际基质</div>
-        <div class="meta-stats">
-          <div><b>2576</b><span>抗性基因丰度</span></div>
-          <div><b>7.81</b><span>Shannon 多样性（最高）</span></div>
-          <div><b>-68%</b><span>抗性基因 vs X2</span></div>
-          <div><b>活跃</b><span>氮磷循环功能</span></div>
-        </div>
-        <div class="meta-note">湿地的微生物"引擎"显著削减抗性基因，多样性最高——生态修复有效的微生物学证据</div>
-      </div>
-    </div>
-  </div>
-</section>
-<section>
-  <div class="wrap">
-    <div class="sec-head"><h2>研究沿革 · 从雨水花园到数字孪生</h2><p>本项目站在上届课题组（付子和、胡展鸣、倪云睿）雨水花园研究的肩膀上：他们用 ESP32 证明了低成本物联网监测的可行性，我们把它升级为云端自治的运维决策支持系统。</p></div>
-    <div class="img-grid">
-      <figure class="img-card"><img src="./assets/flow.png" alt="研究流程图"/><figcaption><b>整体研究流程</b>上届雨水花园研究的方法论框架，本项目沿用并扩展</figcaption></figure>
-      <figure class="img-card"><img src="./assets/scene.jpg" alt="实验场景"/><figcaption><b>实验场景</b>校园生态园真实监测环境</figcaption></figure>
-      <figure class="img-card"><img src="./assets/plan-v1.png" alt="初版方案"/><figcaption><b>初版方案</b>雨水花园初版设计</figcaption></figure>
-      <figure class="img-card"><img src="./assets/plan-v2.png" alt="再版方案"/><figcaption><b>再版方案</b>迭代优化后的工程设计</figcaption></figure>
-    </div>
   </div>
 </section>
 
